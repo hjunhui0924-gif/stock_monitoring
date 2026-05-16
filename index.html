@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>股票监测</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h1>股票监测</h1>
+          <p>实时盯盘与 AI 分析</p>
+        </div>
+        <div class="status-dot" id="marketStatusDot"></div>
+      </div>
+
+      <div class="provider-card" id="providerCard">
+        <div class="provider-title">行情连接</div>
+        <div class="provider-text" id="marketStatusText">正在初始化</div>
+      </div>
+
+      <form id="searchStockForm" class="add-stock-form">
+        <input id="stockCodeInput" type="text" placeholder="搜索股票，如 600519 / 000001" required>
+        <input id="stockNameInput" type="text" placeholder="股票名称，可选">
+        <button type="submit">查看行情</button>
+      </form>
+      <button id="addToWatchlistButton" class="secondary-button" disabled>加入自选</button>
+      <div class="helper-text" id="selectionHint">默认显示上证指数</div>
+
+      <div class="watchlist" id="watchlist"></div>
+    </aside>
+
+    <main class="main-content">
+      <section class="top-panel">
+        <div class="stock-summary">
+          <div class="stock-title-row">
+            <h2 id="selectedStockTitle">上证指数</h2>
+            <span class="badge" id="selectedStockCode">000001.SH</span>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">当前价格</span>
+              <span class="metric-value" id="currentPrice">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">涨跌幅</span>
+              <span class="metric-value" id="changePercent">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">成交量</span>
+              <span class="metric-value" id="currentVolume">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">自选以来</span>
+              <span class="metric-value" id="performanceSinceAdded">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tools-panel">
+          <form id="alertForm" class="alert-form">
+            <div class="form-title">价格预警</div>
+            <label>
+              <span>上限</span>
+              <input id="upperAlertInput" type="number" step="0.01" placeholder="如 180.00">
+            </label>
+            <label>
+              <span>下限</span>
+              <input id="lowerAlertInput" type="number" step="0.01" placeholder="如 150.00">
+            </label>
+            <label class="checkbox-row">
+              <input id="alertEnabledInput" type="checkbox" checked>
+              <span>启用预警</span>
+            </label>
+            <button type="submit">保存预警</button>
+          </form>
+
+          <div class="ai-panel-controls">
+            <div>
+              <div class="form-title">AI Agent 分析</div>
+              <p class="muted" id="llmStatusText">正在检查模型配置</p>
+            </div>
+            <button id="analyzeButton" class="primary-button">获取 AI 投资建议</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="chart-panel">
+        <div class="chart-header">
+          <h3>日 K 线与成交量</h3>
+          <span class="muted" id="chartHint">正在检查历史数据质量</span>
+        </div>
+        <div id="chartContainer" class="chart-container"></div>
+        <div id="chartEmptyState" class="empty-state hidden">暂无历史日线数据，请等待实时数据写入或接入可用历史数据源。</div>
+      </section>
+
+      <section class="orderbook-panel">
+        <div class="chart-header">
+          <h3>盘口深度</h3>
+          <span class="muted" id="orderBookMeta">等待盘口数据</span>
+        </div>
+        <div class="orderbook-grid">
+          <div class="orderbook-side">
+            <div class="orderbook-title text-rise">买盘</div>
+            <div id="bidsContainer" class="orderbook-list"></div>
+          </div>
+          <div class="orderbook-side">
+            <div class="orderbook-title text-fall">卖盘</div>
+            <div id="asksContainer" class="orderbook-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="analysis-panel">
+        <div class="analysis-header">
+          <h3>AI 分析结果</h3>
+          <span class="muted" id="analysisMeta">尚未分析</span>
+        </div>
+        <div id="analysisOutput" class="analysis-output">请选择一只股票后开始分析。</div>
+      </section>
+
+      <section class="log-panel">
+        <div class="analysis-header">
+          <h3>运行日志</h3>
+          <span class="muted">查看进程状态、分析进度和错误反馈</span>
+        </div>
+        <div id="logList" class="log-list">
+          <div class="log-empty">暂无日志</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="browser-api.js"></script>
+  <script src="renderer.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "stock-monitor-local-web",
+  "version": "1.0.0",
+  "description": "本地浏览器股票监控与 AI 分析工具",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:web": "node server.js",
+    "start:python": "python -m uvicorn python_service.app:app --host 127.0.0.1 --port 8765",
+    "start:electron-legacy": "electron ."
+  },
+  "dependencies": {
+    "dotenv": "^16.5.0",
+    "electron": "^36.3.1",
+    "lightweight-charts": "^5.0.8",
+    "sqlite3": "^5.1.7",
+    "ws": "^8.18.1"
+  }
+}

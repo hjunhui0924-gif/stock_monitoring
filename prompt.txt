@@ -1,0 +1,152 @@
+# 项目目标
+开发一个本地桌面股票监控与分析工具，功能类似简化版同花顺，并集成 AI Agent 模块。用户能添加/删除自选股，查看股票的实时价格、K线图、成交量，设置价格预警（股价低于或高于某阈值时弹出通知），并且能够通过 AI Agent 获得投资建议和选股推荐。所有自选股和每日行情数据都保存在本地 SQLite 数据库中，记录“加入自选时的价格”，以便在列表中显示“自选以来涨跌幅”。
+
+# 技术栈要求
+- 桌面框架：Electron
+- 前端：原生 HTML/CSS/JavaScript（不使用 TypeScript 或 React/Vue 等框架）
+- 数据库：SQLite（通过 `sqlite3` 模块操作）
+- 实时行情：WebSocket 连接免费数据源（优先使用 AllTick 或 XTick，需提供可申请的免费 Token 配置说明）
+- K线图库：Lightweight Charts 或 HYStockChart（纯 JS 实现）
+- 通知方式：系统原生通知（Electron 的 `Notification` 模块）
+- AI Agent 框架：采用 `langchain-trading-agents` 的多角色协作模式，但使用**单个大模型 API**（例如 DeepSeek Chat、通义千问等）来驱动所有智能体角色（基金经理、技术分析师、新闻分析师等），提供投资建议和选股推荐。
+
+# 核心功能需求
+
+## 1. 自选股管理（侧边栏）
+- 侧边栏展示用户添加的股票列表，显示：股票代码、名称、当前价、自选以来涨跌幅（用红绿色表示）。
+- 支持添加股票（输入代码或从已有列表选择）。
+- 支持删除股票。
+- 添加股票时，自动获取当前实时价格，并将“加入时的价格”存入数据库。以后每次启动程序时，自选股列表都会从数据库加载。
+
+## 2. 主区域显示
+- 当点击侧边栏某只股票时，主区域显示：
+  - 该股票的 K 线图（包含成交量柱状图），时间周期至少支持日线。
+  - 当前实时价格、涨跌幅、成交量等关键指标。
+  - 价格预警设置面板（可设置上/下限值，保存到数据库）。
+  - AI Agent 分析面板：一个按钮或对话框，触发后让 Agent 基于该股票的历史数据和近期新闻给出投资建议（买入/卖出/持有）以及分析理由。
+
+## 3. 价格预警功能
+- 用户可以针对每只股票独立设置预警条件（高于 X 或低于 Y）。
+- 程序通过 WebSocket 接收实时行情，当价格触发条件时，弹出系统通知。
+- 预警开关可以单独启用/禁用。
+
+## 4. 数据持久化设计（SQLite）
+- 建表语句请包含以下结构（可优化）：
+  ```sql
+  -- 自选股表
+  CREATE TABLE watchlist (
+      stock_code TEXT PRIMARY KEY,
+      stock_name TEXT,
+      added_date TEXT,      -- 'YYYY-MM-DD'
+      added_price REAL,
+      upper_alert REAL,     -- 预警上限（NULL 表示禁用）
+      lower_alert REAL,     -- 预警下限（NULL 表示禁用）
+      alert_enabled INTEGER DEFAULT 1  -- 0 或 1
+  );
+
+  -- 每日行情表（用于 K 线历史）
+  CREATE TABLE daily_quotes (
+      stock_code TEXT,
+      trade_date TEXT,      -- 'YYYY-MM-DD'
+      open REAL,
+      high REAL,
+      low REAL,
+      close REAL,
+      volume INTEGER,
+      PRIMARY KEY (stock_code, trade_date)
+  );
+
+  -- （可选）AI Agent 分析记录表，用于保存历史建议
+  CREATE TABLE ai_advice (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      stock_code TEXT,
+      advice_time TEXT,     -- 'YYYY-MM-DD HH:MM:SS'
+      advice_content TEXT,  -- AI 给出的完整建议文本
+      model_name TEXT
+  );
+
+启动时检查数据库，若不存在则自动创建表和索引。
+
+每次成功获取实时行情后，应将当日的最新价更新到 daily_quotes 中（如果该日数据不存在则插入，存在则更新 close/volume 等字段）。
+
+5. 实时行情数据源接入
+优先使用 AllTick 的 WebSocket API（免费 Token 申请流程需在代码注释中说明）。
+
+连接成功后订阅所有自选股的实时数据。
+
+当收到推送消息时，更新：
+
+侧边栏的当前价和涨跌幅。
+
+主区域显示的当前价。
+
+判断是否触发预警。
+
+必须处理断线重连和心跳。
+
+6. K 线图与成交量
+使用 Lightweight Charts 库（推荐）或 HYStockChart。
+
+图表从 daily_quotes 表中读取历史日线数据并绘制，支持缩放和十字光标。
+
+成交量以柱状图画在 K 线图下方，与 K 线时间轴对齐。
+
+7. AI Agent 模块（核心新增）
+采用 langchain-trading-agents 的设计思想，但只使用一个真实的大模型 API（例如 DeepSeek Chat、通义千问、OpenAI GPT-4o-mini 等）。不要求创建多个不同的模型实例，而是通过提示词或 LangChain 的 with_config 方式让同一个模型扮演多个角色（基金经理、技术分析师、新闻分析师、交易决策者等）。
+
+Agent 可访问的工具（Tools）包括：
+
+获取指定股票的实时价格、历史K线数据（从本地 SQLite 读取）。
+
+获取该股票的最新新闻（可通过免费新闻 API，如 Yahoo Finance 或 聚合数据）。
+
+计算常见技术指标（如 RSI、MACD、移动平均线）——可以用轻量级库 technicalindicators 或自定义计算。
+
+用户交互方式：在股票主区域提供一个“获取 AI 投资建议”按钮，点击后 Agent 开始分析（可能需要 5-15 秒），分析结果展示在侧边栏或弹窗中，内容包括：
+
+综合评级：买入 / 持有 / 卖出。
+
+技术分析摘要（例如趋势、超买超卖状态）。
+
+基本面/新闻情绪分析。
+
+风险提示。
+
+由于使用单 API，需要注意控制 token 消耗：限制 Agent 的最大迭代次数（例如最多 5 轮工具调用），设置合理的 max_tokens 和 temperature（建议 0.2-0.4）。
+
+如果 API 不支持函数调用（Function Calling），可以采用 ReAct 提示词格式（思考-行动-观察）来模拟工具调用。
+
+提供配置文件（例如 config.js 或 .env）让用户填写自己的 API Key 和选择模型名称。
+
+8. 其他 UI/UX 要求
+窗口布局：左侧固定宽度的侧边栏（自选股列表），右侧主区域（上方是实时价格和预警设置 + AI 按钮，下方是 K 线图）。
+
+样式尽量接近同花顺或通达信的深色主题。
+
+所有图标可以用 Emoji 或 Font Awesome（CDN 引入）。
+
+代码需要模块化，有清晰的注释。
+
+代码输出要求
+提供完整的项目文件结构（包括 package.json、主进程 main.js、渲染进程 index.html、renderer.js、database.js、websocket.js、chart.js、agent.js 等）。
+
+所有依赖的安装命令（npm install）要列出。
+
+提供一个简短的 README 说明：
+
+如何申请 AllTick Token 以及如何配置。
+
+如何申请大模型 API Key（例如 DeepSeek 或通义千问）并填入配置文件。
+
+如何启动项目。
+
+确保代码可以直接复制、保存并运行（在 Windows / macOS 上均能正常工作）。
+
+注意
+避免使用过于复杂的构建工具（webpack 等），尽量直接使用 Electron 原生环境。
+
+如果 WebSocket 数据源有频率限制或跨域问题，请在代码中做好错误处理和降级提示。
+
+AI Agent 模块可能会因为 API 调用产生费用，需要在代码中提醒用户。
+
+由于这是一个 AI 生成的完整项目，请确保所有文件的内容都是自洽的（例如 require 路径正确，事件监听绑定正确）。

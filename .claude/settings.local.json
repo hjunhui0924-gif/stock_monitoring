@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la \"/d/develop/vscode/Project\")",
+      "Read(//d/develop/vscode/Project/**)",
+      "Bash(ls -la \"/d/develop/vscode\")",
+      "Read(//d/develop/vscode/**)",
+      "WebSearch",
+      "WebFetch(domain:en.apis.alltick.co)",
+      "Bash(npm view *)",
+      "Bash(electron -v)",
+      "WebFetch(domain:apis.alltick.co)",
+      "Bash(node --check \"d:/develop/vscode/Project/LangChain项目/股票监测/main.js\")",
+      "Bash(node --check \"d:/develop/vscode/Project/LangChain项目/股票监测/agent.js\")",
+      "Bash(node --check \"d:/develop/vscode/Project/LangChain项目/股票监测/preload.js\")",
+      "Bash(python -m py_compile \"d:/develop/vscode/Project/LangChain项目/股票监测/python_service/app.py\" \"d:/develop/vscode/Project/LangChain项目/股票监测/python_service/agent_service.py\")",
+      "Bash(curl -s http://127.0.0.1:8766/)",
+      "Bash(curl -s http://127.0.0.1:8766/api/logs)",
+      "Bash(WEB_PORT=8877 WEB_OPEN_BROWSER=0 node \"d:/develop/vscode/Project/LangChain项目/股票监测/server.js\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/stocks/600519/history\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/watchlist\")",
+      "Bash(python -)",
+      "Bash(node --check \"d:/develop/vscode/Project/LangChain项目/股票监测/historyService.js\")",
+      "Bash(node --check \"d:/develop/vscode/Project/LangChain项目/股票监测/symbolResolver.js\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/stocks/宁德时代/history\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/stocks/AAPL/history\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/stocks/%E5%AE%81%E5%BE%B7%E6%97%B6%E4%BB%A3/history\")",
+      "Bash(node --check \"d:/develop/vscode/Project/LangChain项目/股票监测/marketData.js\")",
+      "Bash(node --check \"d:/develop/vscode/Project/LangChain项目/股票监测/providers/alltick.js\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/stocks/700.HK/history\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/stocks/600519.SH/history\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/stocks/UNH.US/history\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/stocks/AAPL.US/history\")",
+      "Bash(python -c \"import sys, json; data=json.load\\(sys.stdin\\); print\\(data.get\\('meta'\\)\\); print\\(len\\(data.get\\('rows', []\\)\\)\\)\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/stocks/000001.SH/history\")",
+      "Bash(node -e \"const { normalizeSymbol, isSupportedStockSymbol } = require\\('./symbolResolver'\\); const values = ['600519','000001','399001','sz000001','sh600519','700.hk']; for \\(const value of values\\) { console.log\\(value + ' -> ' + normalizeSymbol\\(value\\) + ' | ' + isSupportedStockSymbol\\(value\\)\\); }\")",
+      "Bash(node -e \"const { URL } = require\\('url'\\); const pathname = new URL\\('http://127.0.0.1/api/stocks/%E0%A4%A/history'\\).pathname; function decodePathSegment\\(value\\){ try { return decodeURIComponent\\(value\\); } catch { return value; } } const raw = pathname.slice\\('/api/stocks/'.length, -'/history'.length\\); console.log\\('raw=' + raw\\); console.log\\('decoded=' + decodePathSegment\\(raw\\)\\);\")",
+      "Bash(curl -s \"http://127.0.0.1:8877/api/stocks/%E0%A4%A/history\")",
+      "Bash(git ls-remote *)"
+    ]
+  }
+}

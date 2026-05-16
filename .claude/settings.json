@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -)",
+      "Bash(node --check \"d:/develop/vscode/Project/LangChain项目/股票监测/renderer.js\")",
+      "Bash(node --check \"d:/develop/vscode/Project/LangChain项目/股票监测/server.js\")",
+      "Bash(node --check \"d:/develop/vscode/Project/LangChain项目/股票监测/browser-api.js\")",
+      "Bash(node \"d:/develop/vscode/Project/LangChain项目/股票监测/server.js\")",
+      "Read(//c/Users/Website/.claude/projects/d--develop-vscode-Project-LangChain-------/**)",
+      "Bash(WEB_PORT=8891 WEB_OPEN_BROWSER=0 node \"d:/develop/vscode/Project/LangChain项目/股票监测/server.js\")",
+      "Bash(WEB_PORT=8892 WEB_OPEN_BROWSER=0 node \"d:/develop/vscode/Project/LangChain项目/股票监测/server.js\")"
+    ]
+  }
+}
