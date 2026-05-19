@@ -174,15 +174,6 @@ npm start
 - `.env`：你的本地环境配置文件
 - `stock-monitor.db`：本地 SQLite 数据库文件
 
-这两个文件都不建议上传到 GitHub。
-
-## GitHub 上传前建议
-
-- 确认 `.env` 中没有真实 API Key
-- 确认 `stock-monitor.db` 没有被提交
-- 首次提交前检查 `.gitignore` 是否生效
-- 如需开源，建议补充项目截图和更准确的版权年份/姓名
-
 ## 建议验证顺序
 
 1. `pip install -r python_service/requirements.txt`
